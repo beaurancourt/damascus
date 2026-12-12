@@ -9,9 +9,12 @@ import { FeatureType } from '@/enums/feature-type';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { censor } from '@/data/classes/censor/censor';
+import { death } from '@/data/domains/death';
 import { guardian } from '@/data/classes/beastheart/guardian';
+import { hakaan } from '@/data/ancestries/hakaan';
 import { life } from '@/data/domains/life';
 import { oracle } from '@/data/classes/censor/oracle';
+import { revenant } from '@/data/ancestries/revenant';
 import { spellsword } from '@/data/kits/spellsword';
 import { warriorPriest } from '@/data/kits/warrior-priest';
 
@@ -111,7 +114,7 @@ describe('Draw Steel ability copy', () => {
 		expect(AbilityLogic.getTextEffect(text, hero, ability)).toBe(text);
 	});
 
-	it('keeps other recovery-value ability text in its existing format', () => {
+	it('formats recovery-value text before Stamina for other ability IDs', () => {
 		const ability = findAbility(guardian.featuresByLevel.flatMap(level => level.features), 'The Pack Defends');
 		const spend = ability.sections.find(section => section.type === 'field');
 		if (!spend) {
@@ -122,7 +125,15 @@ describe('Draw Steel ability copy', () => {
 		vi.spyOn(HeroLogic, 'getRecoveryValue').mockReturnValue(18);
 
 		expect(AbilityLogic.getTextEffect(spend.effect, hero, ability))
-			.toBe('You spend a Recovery without regaining Stamina, and the target regains Stamina equal to 18.');
+			.toBe('You spend a Recovery without regaining Stamina, and the target regains 18 Stamina.');
+		expect(AbilityLogic.getTextEffect(spend.effect, undefined, ability)).toBe(spend.effect);
+	});
+
+	it('does not rewrite monster-level formulas that are not hero-specific', () => {
+		const text = 'The creature regains Stamina equal to 5 times their level.';
+		const hero = FactoryLogic.createHero([]);
+
+		expect(AbilityLogic.getTextEffect(text, hero)).toBe(text);
 	});
 
 	it.each([
@@ -153,7 +164,19 @@ describe('Draw Steel ability copy', () => {
 		const prescientGrace = findAbility(oracle.featuresByLevel.flatMap(level => level.features), 'Prescient Grace');
 		const fieryIdealBenefit = findFeatureDescription(ComplicationData.fieryIdeal.features, 'Fiery Ideal Benefit');
 		const fieryIdealDrawback = findFeatureDescription(ComplicationData.fieryIdeal.features, 'Fiery Ideal Drawback');
+		const curseOfImmortality = findFeatureDescription(ComplicationData.curseOfImmortality.features, 'Curse of Immortality Benefit');
+		const doomsight = findFeatureDescription(hakaan.features, 'Doomsight');
+		const toughButWithered = findFeatureDescription(revenant.features, 'Tough But Withered');
 		const revitalizingRitual = findFeatureDescription(life.featuresByLevel.flatMap(level => level.features), 'Revitalizing Ritual');
+		const reap = findAbility(death.featuresByLevel.flatMap(level => level.features), 'Reap');
+		const godsPunishAndDefend = censor.abilities.find(ability => ability.name === 'The Gods Punish and Defend');
+		if (!godsPunishAndDefend) {
+			throw new Error('Could not find ability: The Gods Punish and Defend');
+		}
+		const godsPunishAndDefendText = godsPunishAndDefend.sections.find(section => section.type === 'text');
+		if (!godsPunishAndDefendText) {
+			throw new Error(`Could not find text section for ${godsPunishAndDefend.name}`);
+		}
 		const hero = { class: { level } } as Hero;
 
 		vi.spyOn(HeroLogic, 'getRecoveryValue').mockReturnValue(recoveryValue);
@@ -167,6 +190,16 @@ describe('Draw Steel ability copy', () => {
 			.toContain('regain Stamina equal to your recovery value.');
 		expect(AbilityLogic.getTextEffect(getTextSection(prescientGrace), hero, prescientGrace))
 			.toBe(`You can spend a Recovery to allow the target to regain ${recoveryValue} Stamina. The target can then take their turn immediately before the triggering enemy.`);
+		expect(AbilityLogic.getTextEffect(godsPunishAndDefendText.text, hero, godsPunishAndDefend))
+			.toBe(`You can spend a Recovery to allow yourself or one ally within 10 squares to regain ${recoveryValue} Stamina.`);
+		expect(AbilityLogic.getTextEffect(getTextSection(reap), hero, reap))
+			.toBe(`Until the start of your next turn, each time a target kills an enemy, they regain ${5 + characteristics[Characteristic.Intuition]} Stamina.`);
+		expect(AbilityLogic.getTextEffect(curseOfImmortality, hero))
+			.toContain(`regain ${recoveryValue} Stamina.`);
+		expect(AbilityLogic.getTextEffect(doomsight, hero))
+			.toContain(`regain ${recoveryValue} Stamina.`);
+		expect(AbilityLogic.getTextEffect(toughButWithered, hero))
+			.toContain(`regain ${recoveryValue} Stamina.`);
 
 		expect(fieryIdealBenefit)
 			.toContain('extra fire damage equal to your highest characteristic score.');

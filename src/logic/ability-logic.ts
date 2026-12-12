@@ -16,7 +16,6 @@ import { MonsterLogic } from '@/logic/monster-logic';
 import { PowerRoll } from '@/models/power-roll';
 
 const weakeningBrandAbilityId = 'kit-warrior-priest-signature';
-const recoveryValueCopyAbilityIds = [ 'censor-1-6', 'censor-sub-2-2-3a' ];
 
 const getScaledEffectValue = (expression: string, value: number) => {
 	const dice = FormatLogic.getDice(expression);
@@ -427,6 +426,8 @@ export class AbilityLogic {
 	};
 
 	static getTextEffect = (text: string, hero: Hero | undefined, ability?: Ability) => {
+		const hasDynamicStaminaRecovery = /\b(?:regain|regains) Stamina equal to[^,.;:]*your (?:recovery value|level|[^,.;:]*score)/i.test(text);
+
 		// A selected characteristic for an ability's power roll is represented by
 		// the highest applicable characteristic in auto-calculated views.
 		if (hero && ability && (ability.id === weakeningBrandAbilityId) && /equal to the characteristic score used for this ability[’']s power roll/i.test(text)) {
@@ -458,12 +459,6 @@ export class AbilityLogic {
 			if (text.startsWith('Each time you finish a respite, you can choose yourself or one ally who is also finishing a respite')) {
 				text = text.replace(/bonus to (their recovery value) (equal to[^,.;:]*your level)/gi, (_match, recoveryValue, expression) =>
 					`bonus of ${getScaledEffectValue(expression, level)} to ${recoveryValue}`);
-			}
-
-			if (ability && recoveryValueCopyAbilityIds.includes(ability.id)) {
-				text = text.replace(/(the target (?:regains|to regain)) Stamina (equal to[^,.;:]*your recovery value)/gi, (_match, targetAction, expression) =>
-					`${targetAction} ${getScaledEffectValue(expression, HeroLogic.getRecoveryValue(hero))} Stamina`
-				);
 			}
 		}
 
@@ -611,6 +606,14 @@ export class AbilityLogic {
 			const x = str.endsWith(',') ? str.substring(0, str.length - 1) : str;
 			text = text.replace(str, `\`${x}\``);
 		});
+
+		// Once a hero-specific amount is resolved, put the quantity before Stamina.
+		if (hero && hasDynamicStaminaRecovery) {
+			text = text.replace(
+				/\b(regain|regains) Stamina equal to ((?:\d+d\d+\s*\+\s*)?\d+(?:\s*[+-]\s*\d+)*)(?=\s*(?:[.,;:]|$|without\b|and\b|for\b|until\b|during\b|before\b|after\b))/gi,
+				(_match, verb, amount) => `${verb} ${amount} Stamina`
+			);
+		}
 
 		return text;
 	};
