@@ -18,7 +18,7 @@ export const life: Domain = {
 						FactoryLogic.feature.create({
 							id: 'domain-life-1-1',
 							name: 'Revitalizing Ritual',
-							description: 'Each time you finish a respite, you can choose yourself or one ally who is also finishing a respite to gain the benefit of a divine ritual. The chosen character gains a bonus of 2 to their recovery value that lasts until you finish another respite.'
+							description: 'Each time you finish a respite, you can choose yourself or one ally who is also finishing a respite to gain the benefit of a divine ritual. The chosen character gains a bonus to their recovery value equal to your level that lasts until you finish another respite.'
 						}),
 						FactoryLogic.feature.createSkillChoice({
 							id: 'domain-life-1-2',

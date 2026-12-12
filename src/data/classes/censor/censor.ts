@@ -111,7 +111,7 @@ You can choose only one free triggered action option at a time, even if multiple
 						distance: [ FactoryLogic.distance.createRanged(10) ],
 						target: 'Self or one ally',
 						sections: [
-							FactoryLogic.createAbilitySectionText('You spend a Recovery and the target regains 13 Stamina.'),
+							FactoryLogic.createAbilitySectionText('You spend a Recovery and the target regains Stamina equal to your Recovery value.'),
 							FactoryLogic.createAbilitySectionSpend({
 								effect: 'You can end one effect on the target that is ended by a saving throw or that ends at the end of their turn, or a prone target can stand up.'
 							})

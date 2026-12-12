@@ -53,7 +53,7 @@ export const oracle: SubClass = {
 									target: 'Self or one ally',
 									cost: 5,
 									sections: [
-										FactoryLogic.createAbilitySectionText('You can spend a Recovery to allow the target to regain 13 Stamina. The target can then take their turn immediately before the triggering enemy.')
+										FactoryLogic.createAbilitySectionText('You can spend a Recovery to allow the target to regain Stamina equal to your recovery value. The target can then take their turn immediately before the triggering enemy.')
 									]
 								})
 							}),
