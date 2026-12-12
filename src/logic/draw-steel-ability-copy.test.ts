@@ -8,6 +8,7 @@ import { Feature } from '@/models/feature';
 import { FeatureType } from '@/enums/feature-type';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
+import { ImbuedImplementData } from '@/data/imbuements/imbued-implement-data';
 import { censor } from '@/data/classes/censor/censor';
 import { death } from '@/data/domains/death';
 import { guardian } from '@/data/classes/beastheart/guardian';
@@ -167,6 +168,7 @@ describe('Draw Steel ability copy', () => {
 		const curseOfImmortality = findFeatureDescription(ComplicationData.curseOfImmortality.features, 'Curse of Immortality Benefit');
 		const doomsight = findFeatureDescription(hakaan.features, 'Doomsight');
 		const toughButWithered = findFeatureDescription(revenant.features, 'Tough But Withered');
+		const psionicSiphon = ImbuedImplementData.psionicSiphon.feature.description;
 		const revitalizingRitual = findFeatureDescription(life.featuresByLevel.flatMap(level => level.features), 'Revitalizing Ritual');
 		const reap = findAbility(death.featuresByLevel.flatMap(level => level.features), 'Reap');
 		const godsPunishAndDefend = censor.abilities.find(ability => ability.name === 'The Gods Punish and Defend');
@@ -200,6 +202,8 @@ describe('Draw Steel ability copy', () => {
 			.toContain(`regain ${recoveryValue} Stamina.`);
 		expect(AbilityLogic.getTextEffect(toughButWithered, hero))
 			.toContain(`regain ${recoveryValue} Stamina.`);
+		expect(AbilityLogic.getTextEffect(psionicSiphon, hero))
+			.toBe(`Once per turn when you damage one or more creatures using a magic or psionic ability and obtain a tier 3 outcome, you gain ${Math.max(...Object.values(characteristics))} Stamina, and one creature you damage takes an extra 5 damage.`);
 
 		expect(fieryIdealBenefit)
 			.toContain('extra fire damage equal to your highest characteristic score.');

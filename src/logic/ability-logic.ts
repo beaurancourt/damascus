@@ -426,7 +426,7 @@ export class AbilityLogic {
 	};
 
 	static getTextEffect = (text: string, hero: Hero | undefined, ability?: Ability) => {
-		const hasDynamicStaminaRecovery = /\b(?:regain|regains) Stamina equal to[^,.;:]*your (?:recovery value|level|[^,.;:]*score)/i.test(text);
+		const hasDynamicStaminaAmount = /\b(?:gain|gains|regain|regains) Stamina equal to[^,.;:]*your (?:recovery value|level|[^,.;:]*score)/i.test(text);
 
 		// A selected characteristic for an ability's power roll is represented by
 		// the highest applicable characteristic in auto-calculated views.
@@ -608,9 +608,9 @@ export class AbilityLogic {
 		});
 
 		// Once a hero-specific amount is resolved, put the quantity before Stamina.
-		if (hero && hasDynamicStaminaRecovery) {
+		if (hero && hasDynamicStaminaAmount) {
 			text = text.replace(
-				/\b(regain|regains) Stamina equal to ((?:\d+d\d+\s*\+\s*)?\d+(?:\s*[+-]\s*\d+)*)(?=\s*(?:[.,;:]|$|without\b|and\b|for\b|until\b|during\b|before\b|after\b))/gi,
+				/\b(gain|gains|regain|regains) Stamina equal to ((?:\d+d\d+\s*\+\s*)?\d+(?:\s*[+-]\s*\d+)*)(?=\s*(?:[.,;:]|$|without\b|and\b|for\b|until\b|during\b|before\b|after\b))/gi,
 				(_match, verb, amount) => `${verb} ${amount} Stamina`
 			);
 		}
