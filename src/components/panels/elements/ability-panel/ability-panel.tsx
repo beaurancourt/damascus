@@ -77,7 +77,7 @@ export const AbilityPanel = (props: Props) => {
 
 	const parseText = (text: string) => {
 		if (autoCalc) {
-			text = AbilityLogic.getTextEffect(text, props.hero);
+			text = AbilityLogic.getTextEffect(text, props.hero, props.ability);
 		}
 
 		return text;

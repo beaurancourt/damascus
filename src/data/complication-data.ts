@@ -596,12 +596,12 @@ You have a piece of magic jewelry, such as a signet ring. As a maneuver, you can
 			FactoryLogic.feature.create({
 				id: 'comp-fieryIdeal-b',
 				name: 'Fiery Ideal Benefit',
-				description: 'While you are fighting on behalf of your special purpose, whenever you obtain a tier 3 outcome with a damage-dealing ability, you deal extra fire damage equal to your highest characteristic score.'
+				description: 'While you are fighting on behalf of your special purpose, whenever you obtain a tier 3 outcome with a damage-dealing ability, you deal extra 2 fire damage.'
 			}),
 			FactoryLogic.feature.create({
 				id: 'comp-fieryIdeal-d',
 				name: 'Fiery Ideal Drawback',
-				description: 'Whenever the Director determines that you act against your purpose or fail to live up to the high standards associated with it, you take fire damage equal to 5 + your level. This damage can’t be reduced in any way.'
+				description: 'Whenever the Director determines that you act against your purpose or fail to live up to the high standards associated with it, you take 7 fire damage. This damage can’t be reduced in any way.'
 			})
 		]
 	};

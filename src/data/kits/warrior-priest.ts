@@ -40,7 +40,7 @@ export const warriorPriest: Kit = {
 							tier3: '7 + M, R, I, or P holy damage'
 						})
 					),
-					FactoryLogic.createAbilitySectionText('Until the end of the target\'s next turn, they have damage weakness equal to the characteristic score used for this ability\'s power roll.')
+					FactoryLogic.createAbilitySectionText('Until the end of the target’s next turn, they have damage weakness equal to the characteristic score used for this ability’s power roll.')
 				]
 			})
 		})

@@ -354,7 +354,7 @@ export class AbilityLogic {
 					return `${total} ${damage}`;
 				}
 
-				return AbilityLogic.getTextEffect(section, hero);
+				return AbilityLogic.getTextEffect(section, hero, ability);
 			})
 			.join('; ');
 	};
@@ -415,7 +415,18 @@ export class AbilityLogic {
 		}
 	};
 
-	static getTextEffect = (text: string, hero: Hero | undefined) => {
+	static getTextEffect = (text: string, hero: Hero | undefined, ability?: Ability) => {
+		// A selected characteristic for an ability's power roll is represented by
+		// the highest applicable characteristic in auto-calculated views.
+		if (hero && ability && /equal to the characteristic score used for this ability[’']s power roll/i.test(text)) {
+			const rollCharacteristics = AbilityLogic.getPowerRollCharacteristics(ability, hero);
+			if (rollCharacteristics.length > 0) {
+				const values = HeroLogic.getCharacteristics(hero);
+				const value = Math.max(...rollCharacteristics.map(ch => values[ch]));
+				text = text.replace(/equal to the characteristic score used for this ability[’']s power roll/gi, `${value}`);
+			}
+		}
+
 		// Potency: [weak | average | strong]. The replacements are lazy because
 		// getPotency has to walk the hero's whole feature tree, and most of the
 		// text run through here has no potency in it at all - computing four
